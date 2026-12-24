@@ -1,0 +1,57 @@
+name: Build Band9 Bridge VIP APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          mkdir -p release-out
+          cp app/build/outputs/apk/debug/app-debug.apk release-out/Band9Bridge-VIP-v1.0.0.apk
+          ls -lh release-out/Band9Bridge-VIP-v1.0.0.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Band9Bridge-VIP-v1.0.0
+          path: release-out/Band9Bridge-VIP-v1.0.0.apk
+
+      - name: Publish GitHub Release with direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Band9 Bridge VIP v1.0.0
+          body: |
+            ## Band9 Bridge VIP v1.0.0 (Samsung A56 + Huawei Band 9)
+            - Tiếng Việt có dấu đầy đủ kèm tên ứng dụng rõ ràng.
+            - Hiện tên người gọi SIM (+84/0) & Zalo / Messenger / Facebook / Telegram / Viber.
+            - Chế độ Đổ chuông nhắc lại mỗi 4 giây tới khi bắt máy hoặc cuộc gọi tắt.
+            - Chỉ đường Google Maps lọc chống spam (300m / 100m / 30m) + Chế độ Lái xe.
+            - Tách mã OTP + Rút gọn biến động số dư Ngân hàng / MoMo + Lọc nhóm chat/VIP + Báo Pin.
+          files: release-out/Band9Bridge-VIP-v1.0.0.apk
